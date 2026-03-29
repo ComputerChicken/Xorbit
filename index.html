@@ -1,0 +1,387 @@
+<html>
+    <style>
+        body {
+			background-color: #000;
+			margin: 30px 0;
+		}
+		input {
+			border-radius: 10px;
+			border: 1px #fff solid;
+			color: #fff;
+			background-color: #000;
+			padding: 5px;
+			font-weight: 750;
+			width: 100%;
+			text-align: center;
+		}
+		input::placeholder {
+			color: #fff;
+		}
+		::selection {
+			background-color: #fff;
+			color: #000;
+		}
+		button {
+			border-radius: 10px;
+			border: none;
+			color: #000;
+			background-color: #fff;
+			padding: 5px;
+			font-weight: 750;
+			width: 100%;
+		}
+		button:hover {
+			background-color: #aaa;
+		}
+		button:active {
+			background-color: #555;
+		}
+		p {
+			color: #fff;
+			font-weight: 750;
+			font-family: Arial, Helvetica, sans-serif;
+		}
+		.module {
+			border: 1px #fff solid;
+			padding: 10px;
+			width: calc(100% - 25px);
+			height: min-content;
+			border-radius: 10px;
+			cursor: move;
+			background-color: #000;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-wrap: wrap;
+			gap: 10px;
+			min-height: 50px;
+		}
+		#grid-container {
+			display: flex;
+			align-items: flex-start;
+			gap: 10px;
+		}
+		.grid-sub-container {
+			width: 33.33%;
+			display: flex;
+			min-height: 50px;
+			border: 3px #fff solid;
+			padding: 10px;
+			border-radius: 10px;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+		.mod-title {
+			width: 100%;
+			text-align: center;
+			margin: 0;
+		}
+		.b {
+			width: 100%;
+		}
+		#hosts-container {
+			border: 1px #fff solid;
+			width: 100%;
+			max-height: 300px;
+			min-height: 50px;
+			padding: 10px;
+		}
+		.host {
+			display: grid;
+			border: #fff 1px solid;
+			grid-template-columns: calc(30% - 1px) calc(10% - 1px) calc(30% - 1px) calc(30% - 1px);
+			grid-gap: 1px;
+			background-color: #fff;
+		}
+		#host-header {
+			display: grid;
+			border: #fff 1px solid;
+			grid-template-columns: calc(30% - 1px) calc(10% - 1px) calc(30% - 1px) calc(30% - 1px);
+			grid-gap: 1px;
+			background-color: #fff;
+			margin-bottom: 10px;
+		}
+		.host-param {
+			background-color: #000;
+			margin: 1px;
+			padding: 5px;
+		}
+		#add-button {
+			width: min-content;
+			height: min-content;
+			font-size: 75px;
+			color: #fff;
+			position: fixed;
+			bottom: 0;
+			right: 0;
+			margin-right: 25px;
+			font-weight: 750;
+		}
+		#top-bar {
+			border-bottom: #fff 2px solid;
+			height: min-content;
+			display: flex;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			background-color: #000;
+		}
+		.top-button {
+			padding: 5px 10px;
+			height: 100%;
+			color: #fff;
+			font-family: Arial, Helvetica, sans-serif;
+			margin: 0;
+			font-weight: 750;
+			text-align: center;
+			cursor: pointer;
+		}
+		.top-button:hover {
+			background-color: #555;
+		}
+		.top-button:active {
+			background-color: #aaa;
+		}
+		.dropop {
+			font-family: Arial, Helvetica, sans-serif;
+			color: #fff;
+			min-width: max-content;
+		}
+		.dropop:hover {
+			background-color: #fff;
+			color: #000;
+		}
+		.top-dropdown {
+			padding: 5px;
+			cursor: pointer;
+			display: none;
+			position: fixed;
+			top: 30px;
+			background-color: #000;
+			border: #fff 2px solid;
+		}
+		.top-menu:hover .top-dropdown {
+			display: block;
+		}
+		.sub-dropdown {
+			padding: 5px;
+			cursor: pointer;
+			display: none;
+			position: fixed;
+			top: 30px;
+			background-color: #000;
+			border: #fff 2px solid;
+		}
+		.dropop:hover .sub-dropdown {
+			display: block;
+		}
+    </style>
+	<body>
+		<template id="host-template">
+			<div class="host">
+				<p class="host-param host-ip">192.168.240.250</p>
+				<p class="host-param host-status">UP</p>
+				<p class="host-param hostname">Darragh's Computer</p>
+				<p class="host-param host-mac">F8:3D:C6:9B:96:1C</p>
+			</div>
+		</template>
+
+		<div id="top-bar">
+			<div class="top-menu">
+				<div class="top-button">File</div>
+				<div class="top-dropdown">
+					<div class="dropop">New</div>
+					<div class="dropop">Open</div>
+					<div class="dropop">Open Recent ></div>
+					<div class="dropop">Save</div>
+					<div class="dropop">Exit</div>
+				</div>
+			</div>
+			<div class="top-menu">
+				<div class="top-button">Edit</div>
+				<div class="top-dropdown">
+					<div class="dropop">
+						Add Module >
+						<div class="sub-dropdown">
+							<div class="dropop" onclick="addModule()">Container</div>
+							<div class="dropop" onclick="addModule('labeled')">Labeled Container</div>
+							<div class="dropop" onclick="addModule('terminal')">Terminal</div>
+							<div class="dropop" onclick="addModule('hosts')">Hosts</div>
+							<div class="dropop" onclick="addModule('scan')">Scan</div>
+						</div>
+					</div>
+					<div class="dropop">Custom Module ></div>
+					<div class="dropop">Module Editor</div>
+				</div>
+			</div>
+			<div class="top-menu">
+				<div class="top-button">View</div>
+				<div class="top-dropdown">
+					<div class="dropop">Presets</div>
+					<div class="dropop">Load</div>
+					<div class="dropop">Save</div>
+				</div>
+			</div>
+			<div class="top-menu">
+				<div class="top-button">Help</div>
+				<div class="top-dropdown">
+					<div class="dropop">Help</div>
+				</div>
+			</div>
+		</div>
+
+		<p style="width: 100%; text-align: center; font-size: 50px; margin: 0;" contenteditable="true">XORBIT</div>
+		<div id="grid-container">
+			<div class="grid-sub-container" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)"></div>
+			<div class="grid-sub-container" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)"></div>
+			<div class="grid-sub-container" ondrop="dropHandler(event)" ondragover="dragoverHandler(event)"></div>
+		</div>
+
+		<script>
+			const menus = document.querySelectorAll(".top-menu");
+
+			for(const menu of menus) {
+				const rect = menu.querySelector(".top-button").getBoundingClientRect();
+				menu.querySelector(".top-dropdown").style.left = rect.left;
+			}
+
+			const dropops = document.querySelectorAll(".dropop");
+
+			for(const dropop of dropops) {
+				if(dropop.querySelector(".sub-dropdown")) {
+					dropop.addEventListener("mouseenter", function() {
+						const rect = dropop.getBoundingClientRect();
+						dropop.querySelector(".sub-dropdown").style.left = rect.right;
+					});
+				}
+			}
+
+			function setEndOfContenteditable(contentEditableElement)
+			{
+				var range, selection;
+				range = document.createRange();
+				range.selectNodeContents(contentEditableElement);
+				range.collapse(false);
+				selection = window.getSelection();
+				selection.removeAllRanges();
+				selection.addRange(range);
+			}
+			
+			function moduleId() {
+				const elements = document.querySelectorAll('.module');
+
+				let i = 0;
+
+				elements.forEach(element => {
+					element.id = i;
+					i++;
+				});
+			}
+
+			function addTerminalFunctionality(terminalBox) {
+				terminalBox.addEventListener('keydown', async function(event) {
+					if (event.key === 'Enter') {
+						event.preventDefault()
+						let lines = terminalBox.textContent.split(">");
+						if(lines[lines.length-1] != "cls") {
+							let out = await window.pywebview.api.runCmd(lines[lines.length-1]);
+							out = out.replaceAll("<","&lt");
+							out = out.replaceAll(">","&gt");
+							out = out.replaceAll("&","&amp");
+							out = out.replaceAll("\"","&quot");
+							out = out.replaceAll("'","&apos");
+							out = out.replaceAll("\n","<br>");
+							terminalBox.innerHTML += "<br>";
+							terminalBox.innerHTML+= out;
+							terminalBox.innerHTML += "<br>&gt;";
+						} else {
+							terminalBox.textContent = ">";
+						}
+						setEndOfContenteditable(terminalBox)
+					}
+				});
+			}
+
+			async function scan() {
+				let range = document.getElementById("range").value;
+
+				let result = await window.pywebview.api.nmScan(range);
+
+				for(host of result) {
+					const template = document.querySelector("#host-template");
+					const clone = template.content.cloneNode(true);
+
+					clone.querySelector(".host-ip").textContent = host["ip"];
+					clone.querySelector(".host-status").textContent = host["status"];	
+					clone.querySelector(".hostname").textContent = host["hostname"];
+					clone.querySelector(".host-mac").textContent = host["mac"];
+
+					document.getElementById("hosts-container").appendChild(clone);
+				}
+			}
+
+			function dragstartHandler(ev) {
+				ev.dataTransfer.setData("text/plain", ev.target.id);
+				ev.dataTransfer.effectAllowed = "move";
+			}
+
+			function dragoverHandler(ev) {
+				ev.preventDefault();
+			}
+
+			function dropHandler(ev) {
+				ev.preventDefault();
+
+				const data = ev.dataTransfer.getData("text/plain");
+				const draggedElement = document.getElementById(data);
+				
+				if(ev.target instanceof HTMLDivElement) {
+					ev.target.appendChild(draggedElement);
+				}
+			}
+
+			function addModule(type = null) {
+				var toAdd;
+				if(type == "terminal") {
+					toAdd = `<div class="module" draggable="true" ondragstart="dragstartHandler(event)">
+					<p class="mod-title">Terminal</p>
+					<p style="border: #fff 1px solid; padding: 5px; border-radius: 0;" contenteditable="true" style="text-align: left;" class="terminal-box">&gt;</p>
+					</div>`
+				} else if(type == "hosts") {
+					toAdd = `<div class="module" draggable="true" ondragstart="dragstartHandler(event)">
+						<p class="mod-title">Hosts</p>
+						<div id="hosts-container">
+							<div id="host-header">
+								<p class="host-param">IP</p>
+								<p class="host-param">STATUS</p>
+								<p class="host-param">HOSTNAME</p>
+								<p class="host-param">MAC</p>
+							</div>
+						</div>
+					</div>`
+				} else if(type == "scan") {
+					toAdd = `<div class="module" draggable="true" ondragstart="dragstartHandler(event)">
+						<p class="mod-title">Scan</p>
+						<input id="range" placeholder="Enter range">
+						<div class="b"></div>
+						<button onclick="scan()">Go</button>
+					</div>`
+				} else if(type == "labeled") {
+					toAdd = `<div class="module" draggable="true" ondragstart="dragstartHandler(event)">
+						<p class="mod-title" contenteditable="true">Label</p>
+					</div>`
+				} else {
+					toAdd = '<div class="module" draggable="true" ondragstart="dragstartHandler(event)"></div>'
+				}
+				if((type != "hosts" || !document.querySelector("#hosts-container")) && (type != "scan" || !document.querySelector("#range"))) {
+					document.querySelector(".grid-sub-container").insertAdjacentHTML('beforeend', toAdd);
+				}
+				moduleId();
+				if(type == "terminal") {
+					addTerminalFunctionality(document.querySelector(".grid-sub-container").lastElementChild.querySelector(".terminal-box"));
+				}
+			}
+		</script>
+	</body>
+</html>
