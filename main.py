@@ -2,6 +2,11 @@ import webview
 import nmap
 import subprocess
 import os
+import psutil
+import cpuinfo
+
+cpu_info = cpuinfo.get_cpu_info()
+processor_name = cpu_info.get('brand_raw', 'Unknown Processor')
 
 nm = nmap.PortScanner()
 
@@ -37,13 +42,20 @@ class Api:
 
 		return result.decode()
 
+	def getCPUStats(self):
+		return {"percent":psutil.cpu_percent(interval=1),"cores":psutil.cpu_count(),"name":processor_name}
+	
+	def getRAMStats(self):
+		memory = psutil.virtual_memory()
+		return {"total":round(memory.total / (1024**3), 2),"used":round(memory.used / (1024**3), 2),"percent":memory.percent}
+
 api = Api()
 
-color = "#ff0"
+color = "#f00"
 
-hoverColor = "#550"
+hoverColor = "#500"
 
-selectColor = "#aa0"
+selectColor = "#a00"
 
 html = ""
 

@@ -176,6 +176,18 @@
 		.dropop:hover .sub-dropdown {
 			display: block;
 		}
+		.hardware-table {
+			background-color: #fff;
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+		}
+		.hardware-table-item {
+			background-color: #000;
+			margin: 1px;
+			color: #fff;
+			font-family: Arial, Helvetica, sans-serif;
+			padding: 10px;
+		}
     </style>
 	<body>
 		<template id="host-template">
@@ -209,6 +221,8 @@
 							<div class="dropop" onclick="addModule('terminal')">Terminal</div>
 							<div class="dropop" onclick="addModule('hosts')">Hosts</div>
 							<div class="dropop" onclick="addModule('scan')">Scan</div>
+							<div class="dropop" onclick="addModule('cpu')">CPU</div>
+							<div class="dropop" onclick="addModule('ram')">RAM</div>
 						</div>
 					</div>
 					<div class="dropop">Custom Module ></div>
@@ -278,6 +292,8 @@
 					i++;
 				});
 			}
+
+			moduleId();
 
 			function addTerminalFunctionality(terminalBox) {
 				terminalBox.addEventListener('keydown', async function(event) {
@@ -371,10 +387,39 @@
 					toAdd = `<div class="module" draggable="true" ondragstart="dragstartHandler(event)">
 						<p class="mod-title" contenteditable="true">Label</p>
 					</div>`
+				} else if(type == "ram") {
+					toAdd = `<div class="module" draggable="true" ondragstart="dragstartHandler(event)">
+						<p class="mod-title">RAM</p>
+						<div class="hardware-table">
+							<div class="hardware-table-item">Total</div>
+							<div class="hardware-table-item" id="ram-total">0 GB</div>
+							<div class="hardware-table-item">Used</div>
+							<div class="hardware-table-item" id="ram-used">0 GB</div>
+							<div class="hardware-table-item">Percent</div>
+							<div class="hardware-table-item" id="ram-percent">0%</div>
+						</div>
+					</div>`	
+				} else if(type == "cpu") {
+					toAdd = `<div class="module" draggable="true" ondragstart="dragstartHandler(event)">
+						<p class="mod-title">CPU</p>
+						<div class="hardware-table">
+							<div class="hardware-table-item">Processor</div>
+							<div class="hardware-table-item" id="cpu-name">X</div>
+							<div class="hardware-table-item">Cores</div>
+							<div class="hardware-table-item" id="cpu-cores">0</div>
+							<div class="hardware-table-item">Percent</div>
+							<div class="hardware-table-item" id="cpu-percent">0%</div>
+						</div>
+					</div>`
 				} else {
 					toAdd = '<div class="module" draggable="true" ondragstart="dragstartHandler(event)"></div>'
 				}
-				if((type != "hosts" || !document.querySelector("#hosts-container")) && (type != "scan" || !document.querySelector("#range"))) {
+				if(
+					(type != "hosts" || !document.querySelector("#hosts-container")) &&
+					(type != "scan" || !document.querySelector("#range")) &&
+					(type != "ram" || !document.querySelector("#ram-used")) &&
+					(type != "cpu" || !document.querySelector("#cpu-name"))
+				) {
 					document.querySelector(".grid-sub-container").insertAdjacentHTML('beforeend', toAdd);
 				}
 				moduleId();
@@ -382,6 +427,23 @@
 					addTerminalFunctionality(document.querySelector(".grid-sub-container").lastElementChild.querySelector(".terminal-box"));
 				}
 			}
+
+			async function updateHardwareStats() {
+				if(document.querySelector("#ram-used")) {
+					let result = await window.pywebview.api.getRAMStats();
+					document.getElementById("ram-total").textContent = result["total"] + " GB";
+					document.getElementById("ram-used").textContent = result["used"] + " GB";
+					document.getElementById("ram-percent").textContent = result["percent"] + "%";
+				}
+				if(document.querySelector("#cpu-name")) {
+					let result = await window.pywebview.api.getCPUStats();
+					document.getElementById("cpu-name").textContent = result["name"];
+					document.getElementById("cpu-percent").textContent = result["percent"] + "%";
+					document.getElementById("cpu-cores").textContent = result["cores"];
+				}
+			}
+
+			setInterval(updateHardwareStats, 500);
 		</script>
 	</body>
 </html>
